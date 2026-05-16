@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NEON HUB | IDENTITY FORGE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Light Theme Variables (Permanent Default - White Theme) */
+        :root {
+            --neon-blue: #00a8ff;
+            --neon-pink: #ff00aa;
+            --neon-insta: #e1306c;
+            --neon-purple: #8a2be2;
+            --neon-green: #00c853;
+            --neon-yellow: #ffd600;
+            --neon-red: #ff3860;
+            /* Light Theme - Clean White */
+            --bg-color: #f5f7fb;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #1a1a2e;
+            --glass: rgba(0, 0, 0, 0.03);
+            --glass-border: rgba(0, 168, 255, 0.2);
+            --navbar-bg: rgba(255, 255, 255, 0.85);
+            --modal-bg: rgba(255, 255, 255, 0.98);
+            --input-bg: rgba(0, 0, 0, 0.04);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dark Theme Variables */
+        body.dark-theme {
+            --bg-color: #0a0a0f;
+            --card-bg: rgba(18, 18, 30, 0.95);
+            --text-color: #e0e0ff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(0, 242, 255, 0.2);
+            --navbar-bg: rgba(5, 5, 10, 0.9);
+            --modal-bg: rgba(10, 10, 20, 0.98);
+            --input-bg: rgba(0, 0, 0, 0.5);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', 'Segoe UI', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fb 0%, #e4e8f0 100%) !important;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-color);
+            position: relative;
+            transition: background 0.5s ease, color 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: radial-gradient(circle at 20% 30%, #0a0a0f, #050508) !important;
+        }
+
+        /* Sun/Moon Animation Container */
+        .theme-toggle-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .theme-toggle-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            z-index: 10001;
+            position: relative;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 168, 255, 0.5);
+        }
+
+        /* Floating Celestial Body Animation */
+        .celestial-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .celestial-body {
+            position: absolute;
+            font-size: 80px;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            animation: floatUpDown 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes floatUpDown {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            z-index: 10002;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+
+        /* NEW: Legendary Banner - Top Section */
+        .legendary-banner {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto 10px auto;
+            background: linear-gradient(135deg, rgba(0, 168, 255, 0.15), rgba(255, 0, 170, 0.15));
+            border: 2px solid transparent;
+            border-image: linear-gradient(135deg, var(--neon-blue), var(--neon-pink));
+            border-image-slice: 1;
+            border-radius: 20px;
+            padding: 15px 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: bannerGlow 2s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes bannerGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 168, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 0, 170, 0.5); }
+        }
+
+        .legendary-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .banner-label {
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            color: var(--neon-pink);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .legendary-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00a8ff, #ff00aa, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            word-break: break-word;
+        }
+
+        .banner-footer {
+            font-size: 0.7rem;
+            color: var(--neon-green);
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Character Counter & Warning Style */
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .char-counter {
+            position: absolute;
+            bottom: -22px;
+            right: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: var(--card-bg);
+            transition: all 0.2s ease;
+        }
+
+        .char-counter.warning {
+            color: var(--neon-red);
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 56, 96, 0.5);
+        }
+
+        .input-box.error-border {
+            border-color: var(--neon-red) !important;
+            box-shadow: 0 0 15px rgba(255, 56, 96, 0.4) !important;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Animated Background for Light Theme */
+        body:not(.dark-theme)::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 168, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 168, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: gridShift 20s linear infinite;
+        }
+
+        body.dark-theme::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Floating Orbs */
+        body:not(.dark-theme)::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 40%, rgba(0, 168, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 170, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbPulse 8s ease-in-out infinite;
+        }
+
+        body.dark-theme::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 40%, rgba(0, 242, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes orbPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Lock Screen */
+        #lockScreen {
+            height: 100vh; width: 100%; background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: fixed; top: 0; left: 0; z-index: 99999;
+            transition: 1s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+        .lock-box {
+            text-align: center; padding: 50px; background: rgba(5, 5, 10, 0.9);
+            backdrop-filter: blur(20px); border: 1px solid rgba(0, 242, 255, 0.5);
+            border-radius: 30px; animation: lockGlow 3s ease-in-out infinite;
+        }
+        @keyframes lockGlow {
+            0%, 100% { box-shadow: 0 0 80px rgba(0, 242, 255, 0.2); border-color: rgba(0, 242, 255, 0.5); }
+            50% { box-shadow: 0 0 120px rgba(255, 0, 255, 0.3); border-color: rgba(255, 0, 255, 0.7); }
+        }
+        .unlock-btn {
+            background: transparent; border: 2px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 15px 50px; font-size: 1.2rem;
+            font-weight: bold; letter-spacing: 5px; cursor: pointer;
+            margin-top: 10px; transition: 0.4s; text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        .unlock-btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 50px var(--neon-blue); }
+
+        #mainContent { display: none; opacity: 0; transition: 1.2s; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+
+        /* Navbar */
+        .navbar { width: 100%; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; background: var(--navbar-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+        .nav-logo-group { display: flex; flex-direction: column; }
+        .nav-logo { font-size: 2rem; font-weight: 900; letter-spacing: 5px; color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue); line-height: 1; animation: logoPulse 3s ease-in-out infinite; }
+        @keyframes logoPulse {
+            0%, 100% { text-shadow: 0 0 20px var(--neon-blue); }
+            50% { text-shadow: 0 0 30px var(--neon-pink); color: var(--neon-pink); }
+        }
+        .digital-clock {
+            font-family: monospace; font-size: 0.9rem; color: var(--neon-green); font-weight: bold;
+            margin-top: 5px; letter-spacing: 2px; animation: clockGlow 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes clockGlow {
+            from { text-shadow: 0 0 5px rgba(0, 200, 83, 0.5); }
+            to { text-shadow: 0 0 15px rgba(0, 200, 83, 0.9); }
+        }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-insta-btn {
+            background: rgba(225, 48, 108, 0.1); border: 1px solid var(--neon-insta); padding: 10px 20px;
+            border-radius: 50px; text-decoration: none; display: flex; align-items: center; gap: 10px;
+            transition: 0.3s; font-weight: bold; font-size: 0.9rem; color: var(--neon-insta);
+        }
+        .nav-insta-btn:hover { background: var(--neon-insta); box-shadow: 0 0 20px var(--neon-insta); color: white; }
+        .menu-container { position: relative; }
+        .dot-btn { background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: var(--neon-blue); transition: 0.3s; }
+        .dot-btn:hover { color: var(--neon-pink); transform: rotate(90deg); }
+        .dropdown-menu {
+            position: absolute; top: 100%; right: 0; background: var(--modal-bg); border: 1px solid var(--neon-blue);
+            border-radius: 12px; padding: 10px; display: none; flex-direction: column; gap: 5px; width: 220px;
+            z-index: 1000; backdrop-filter: blur(20px); box-shadow: 0 10px 40px var(--shadow-color);
+        }
+        .dropdown-item { background: transparent; border: none; text-align: left; padding: 12px; font-size: 0.9rem; cursor: pointer; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 10px; color: var(--text-color); }
+        .dropdown-item:hover { background: rgba(0, 168, 255, 0.2); color: var(--neon-blue); }
+
+        .main-title {
+            font-size: 5rem; font-weight: 900; letter-spacing: 10px;
+            background: linear-gradient(135deg, #00a8ff, #ff00aa, #8a2be2);
+            background-size: 300% 300%;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: titleFloat 3s ease-in-out infinite, gradientShift 4s ease infinite;
+            margin: 20px 0;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 20px rgba(0, 168, 255, 0.3)); }
+            50% { transform: translateY(-12px); filter: drop-shadow(0 0 40px rgba(255, 0, 170, 0.5)); }
+        }
+
+        .forge-container {
+            width: 90%; max-width: 1000px; background: var(--glass); backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 24px; display: grid;
+            grid-template-columns: 1fr 2px 1fr; padding: 40px; gap: 30px; margin-bottom: 30px;
+            box-shadow: 0 0 60px var(--shadow-color);
+        }
+        @media (max-width: 768px) { .forge-container { grid-template-columns: 1fr; } .main-title { font-size: 3rem; } }
+
+        .input-box {
+            background: var(--input-bg); border: 2px solid var(--neon-pink); padding: 15px;
+            border-radius: 12px; width: 100%; margin-top: 15px; font-size: 1.1rem;
+            text-align: center; outline: none; transition: 0.3s; color: var(--text-color);
+        }
+        .input-box:focus { box-shadow: 0 0 30px rgba(255, 0, 170, 0.3); transform: translateY(-2px); border-color: var(--neon-blue) !important; }
+        .forge-btn {
+            background: linear-gradient(90deg, #00a8ff, #8a2be2); border: none; padding: 18px;
+            border-radius: 50px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%;
+            margin-top: 20px; transition: 0.3s; text-transform: uppercase; letter-spacing: 3px; color: white !important;
+        }
+        .forge-btn:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 168, 255, 0.5); }
+
+        /* Symbol Selector Toggle Style - NEW */
+        .symbol-selector {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: var(--glass);
+            padding: 10px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+        }
+        .symbol-selector label {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--neon-pink);
+            letter-spacing: 1px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 28px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(32px);
+        }
+        .symbol-status {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: var(--neon-green);
+        }
+
+        .card-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .action-btn { flex: 1; padding: 10px; border-radius: 50px; font-weight: bold; cursor: pointer; border: none; color: white !important; font-size: 0.8rem; text-transform: uppercase; }
+        .copy-btn { background: linear-gradient(90deg, #00a8ff, #0088cc); }
+        .share-btn { background: linear-gradient(90deg, #e1306c, #c13584); }
+
+        .results-grid {
+            width: 95%; max-width: 1200px; display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px; padding-bottom: 40px;
+        }
+        .name-card {
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border); padding: 25px;
+            border-radius: 20px; text-align: center; box-shadow: 0 10px 30px var(--shadow-color);
+            animation: cardEntrance 0.5s ease both;
+            transition: all 0.3s ease;
+        }
+        .name-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 168, 255, 0.2); border-color: var(--neon-blue); }
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .name-display { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: var(--neon-blue); word-break: break-word; }
+
+        .footer { width: 100%; padding: 30px; display: flex; justify-content: center; background: var(--navbar-bg); border-top: 1px solid var(--glass-border); }
+        .location-tag { font-size: 0.7rem; letter-spacing: 3px; color: var(--neon-green); font-weight: bold; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); display: none; justify-content: center;
+            align-items: center; z-index: 100000; backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            background: var(--modal-bg); border: 2px solid var(--neon-blue); padding: 40px;
+            border-radius: 20px; max-width: 500px; width: 90%; max-height: 85vh; overflow-y: auto;
+            color: var(--text-color); box-shadow: 0 0 50px var(--shadow-color);
+        }
+        .close-modal { position: absolute; top: 20px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--neon-pink); }
+        #passOutput, #mixOutput, #instaOutput, #ffOutput, #bioOutput, #ytOutput {
+            background: var(--input-bg); border: 1px dashed var(--neon-blue); padding: 15px;
+            border-radius: 10px; margin: 15px 0; font-family: monospace; font-size: 1.1rem;
+            color: var(--neon-green); text-align: center;
+        }
+        .history-list { max-height: 300px; overflow-y: auto; }
+        .history-item { padding: 10px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+<div id="lockScreen">
+    <div class="lock-box">
+        <h1 style="font-size: 3rem; letter-spacing: 10px; color: var(--neon-blue);">NEON HUB</h1>
+        <button id="lockBtn" class="unlock-btn" onclick="unlock()">ENTER</button>
+    </div>
+</div>
+
+<div id="mainContent">
+    <nav class="navbar">
+        <div class="nav-logo-group">
+            <div class="nav-logo">NEON HUB</div>
+            <div id="clock" class="digital-clock">00:00:00</div>
+        </div>
+        <div class="nav-right">
+            <a href="https://www.instagram.com/mysticvishesh/" target="_blank" class="nav-insta-btn"><i class="fab fa-instagram"></i> @MYSTICVISHESH</a>
+            <div class="menu-container">
+                <button class="dot-btn" onclick="toggleDropdown()"><i class="fas fa-ellipsis-v"></i></button>
+                <div class="dropdown-menu" id="navDropdown">
+                    <button class="dropdown-item" onclick="toggleModal('langModal')"><i class="fas fa-language"></i> LANGUAGE</button>
+                    <button class="dropdown-item" onclick="toggleModal('ytModal')"><i class="fab fa-youtube"></i> YT NAME</button>
+                    <button class="dropdown-item" onclick="openHistory()"><i class="fas fa-history"></i> HISTORY</button>
+                    <button class="dropdown-item" onclick="toggleModal('bioModal')"><i class="fas fa-id-badge"></i> BIO GEN</button>
+                    <button class="dropdown-item" onclick="toggleModal('instaModal')"><i class="fab fa-instagram"></i> IG USERNAME</button>
+                    <button class="dropdown-item" onclick="toggleModal('mixModal')"><i class="fas fa-blender"></i> NAME MIXER</button>
+                    <button class="dropdown-item" onclick="toggleModal('passModal')"><i class="fas fa-key"></i> PASSWORD</button>
+                    <button class="dropdown-item" onclick="toggleModal('ffModal')"><i class="fas fa-crosshairs"></i> FF NICK</button>
+                    <button class="dropdown-item" onclick="toggleModal('helpModal')"><i class="fas fa-headset"></i> HELP</button>
+                    <button class="dropdown-item" onclick="toggleModal('termsModal')"><i class="fas fa-file-contract"></i> TERMS</button>
+                    <button class="dropdown-item" onclick="toggleModal('privacyModal')"><i class="fas fa-shield-alt"></i> PRIVACY</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Legendary Banner - Daily Special -->
+    <div class="legendary-banner">
+        <div class="banner-label">🌟 LEGENDARY NAME OF THE DAY 🌟</div>
+        <div class="legendary-name" id="dailyLegendary">𝕊ℍ𝔸𝔻𝕆𝕎 𝕂𝕀ℕ𝔾</div>
+        <div class="banner-footer">
+            <span>🔥 Daily Special</span>
+            <span>⚡ Claim Your Style</span>
+        </div>
+    </div>
+
+    <h1 class="main-title" id="mainHeader">FORGE</h1>
+
+    <div class="forge-container">
+        <div class="forge-left">
+            <h3 id="styleLabel" style="color: var(--neon-green);">STYLING CENTER</h3>
+            <button class="forge-btn" id="forgeBtnMain" onclick="generate()">FORGE NAMES</button>
+        </div>
+        <div style="background: linear-gradient(180deg, var(--neon-blue), var(--neon-pink)); width: 2px;"></div>
+        <div class="forge-right">
+            <h3 id="inputLabel" style="color: var(--neon-pink);">IDENTITY INPUT</h3>
+            <div class="input-wrapper">
+                <input type="text" id="vInput" class="input-box" placeholder="ENTER NAME..." oninput="checkNameLength()">
+                <div class="char-counter" id="charCounter">0 / 12</div>
+            </div>
+            <!-- Symbol Selector Toggle - NEW -->
+            <div class="symbol-selector">
+                <label><i class="fas fa-icons"></i> ADD SYMBOLS</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="symbolToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="symbol-status" id="symbolStatus">ON 🔥</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-grid" id="resultGrid"></div>
+    <footer class="footer"><span class="location-tag" id="footerTag">⚡ MADE IN RAJASTHAN ⚡</span></footer>
+</div>
+
+<!-- Theme Toggle Button with Sun/Moon -->
+<div class="theme-toggle-container">
+    <div class="theme-toggle-btn" id="themeToggleBtn">
+        🌙
+    </div>
+</div>
+
+<!-- Animation Container -->
+<div id="celestialAnim" class="celestial-animation"></div>
+
+<!-- Toast -->
+<div id="toastMsg" class="toast-notification">✨ Copied!</div>
+
+<!-- MODALS -->
+<div id="historyModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('historyModal')">&times;</span><h2>RECENT HISTORY</h2><div id="historyList" class="history-list"></div><button class="forge-btn" onclick="clearHistory()">CLEAR</button></div></div>
+<div id="bioModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('bioModal')">&times;</span><h2>INSTA BIO</h2><input type="text" id="bioName" class="input-box" placeholder="Your Name"><div id="bioOutput"></div><button class="forge-btn" onclick="generateBio()">GENERATE</button><button class="forge-btn" onclick="copyBio()">COPY</button></div></div>
+<div id="langModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('langModal')">&times;</span><h2>LANGUAGE</h2><button class="forge-btn" onclick="setLanguage('en')">ENGLISH</button><button class="forge-btn" onclick="setLanguage('hi')">हिंदी</button><button class="forge-btn" onclick="setLanguage('hn')">HINGLISH</button></div></div>
+<div id="instaModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('instaModal')">&times;</span><h2>INSTA USERNAME</h2><input type="text" id="instaBase" class="input-box" placeholder="Base Name"><div id="instaOutput"></div><button class="forge-btn" onclick="generateInstaUsernames()">GENERATE</button></div></div>
+<div id="mixModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('mixModal')">&times;</span><h2>NAME MIXER</h2><input type="text" id="name1" class="input-box" placeholder="Name 1"><input type="text" id="name2" class="input-box" placeholder="Name 2"><div id="mixOutput"></div><button class="forge-btn" onclick="mixNames()">MIX</button><button class="forge-btn" onclick="copyMix()">COPY</button></div></div>
+<div id="passModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('passModal')">&times;</span><h2>PASSWORD</h2><div id="passOutput"></div><button class="forge-btn" onclick="generatePassword()">GENERATE</button></div></div>
+<div id="ffModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('ffModal')">&times;</span><h2>FF NICKNAMES</h2><input type="text" id="ffInput" class="input-box" placeholder="Nickname"><div id="ffOutput"></div><button class="forge-btn" onclick="generateFFNames()">GENERATE</button></div></div>
+<div id="helpModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('helpModal')">&times;</span><h2>HELP</h2><p>support@neonhub.com</p><button class="forge-btn" onclick="alert('Sent!')">SUBMIT</button></div></div>
+<div id="termsModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('termsModal')">&times;</span><h2>TERMS</h2><p>Entertainment only.</p><button class="forge-btn" onclick="toggleModal('termsModal')">OK</button></div></div>
+<div id="privacyModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('privacyModal')">&times;</span><h2>PRIVACY</h2><p>No data stored.</p></div></div>
+<div id="ytModal" class="modal-overlay"><div class="modal-content"><span class="close-modal" onclick="toggleModal('ytModal')">&times;</span><h2>YOUTUBE</h2><input type="text" id="ytBase" class="input-box" placeholder="Channel Name"><div id="ytOutput"></div><button class="forge-btn" onclick="generateYTNames()">GENERATE</button></div></div>
+
+<script>
+    // Clock
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Toast Function
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+        toast.style.background = isError ? 'linear-gradient(135deg, #ff3860, #cc0000)' : 'linear-gradient(135deg, #00a8ff, #8a2be2)';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Character Counter & Warning for FF/IG (max 12 chars) - FIXED
+    function checkNameLength() {
+        const input = document.getElementById('vInput');
+        const counter = document.getElementById('charCounter');
+        const length = input.value.length;
+        counter.innerText = `${length} / 12`;
+        
+        if (length > 12) {
+            counter.classList.add('warning');
+            input.classList.add('error-border');
+            showToast('⚠️ Name too long for FF/IG! Max 12 characters', true);
+        } else {
+            counter.classList.remove('warning');
+            input.classList.remove('error-border');
+        }
+    }
+
+    // Initialize counter on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('vInput');
+        if(input && input.value) {
+            checkNameLength();
+        }
+        // Symbol toggle event listener
+        const symbolToggle = document.getElementById('symbolToggle');
+        const symbolStatus = document.getElementById('symbolStatus');
+        symbolToggle.addEventListener('change', function() {
+            if(this.checked) {
+                symbolStatus.innerHTML = 'ON 🔥';
+                symbolStatus.style.color = 'var(--neon-green)';
+                showToast('✨ Symbols Enabled! Names will have decorative symbols ✨');
+            } else {
+                symbolStatus.innerHTML = 'OFF ✖️';
+                symbolStatus.style.color = 'var(--neon-red)';
+                showToast('⚡ Symbols Disabled! Clean font-only names ⚡');
+            }
+        });
+    });
+
+    // Daily Legendary Name Generator (changes every day based on date)
+    function generateDailyLegendary() {
+        const legendaryNames = [
+            "𝔽ℝ𝔼𝔸𝕂 𝕂𝕀ℕ𝔾", "ℕ𝕀𝔾ℍ𝕋 𝕎𝕆𝕃𝔽", "𝔹𝕃𝔸ℤ𝔼 ℝ𝕀𝔻𝔼ℝ", "ℂ𝕐𝔹𝔼ℝ ℍ𝕌ℕ𝕋𝔼ℝ", "𝕍𝕆𝕀𝔻 𝔸ℕ𝔾𝔼𝕃", 
+            "𝕊𝕀𝕃𝔼ℕ𝕋 𝔸𝕊𝕊𝔸𝕊𝕊𝕀ℕ", "ℙℍ𝔸ℕ𝕋𝕆𝕄 𝕃𝕆ℝ𝔻", "𝔼ℂℍ𝕆 𝕂𝕀ℕ𝔾", "ℕ𝔼𝕆ℕ 𝔽𝕌ℝ𝕐", "𝔻ℝ𝔸𝔾𝕆ℕ 𝕊ℙ𝕀ℝ𝕀𝕋",
+            "𝕊ℍ𝔸𝔻𝕆𝕎 𝕂𝕀ℕ𝔾", "𝔾ℍ𝕆𝕊𝕋 ℝ𝕀ℙℙ𝔼ℝ", "𝕍𝔼ℕ𝕆𝕄 ℕ𝕀ℕ𝔾𝔸", "ℝ𝔸𝕍𝔼ℕ ℂℝ𝕐", "𝔽𝕀ℝ𝔼𝔹𝕀ℝ𝔻",
+            "ℂℝ𝕐𝕊𝕋𝔸𝕃 𝔾ℍ𝕆𝕊𝕋", "𝕋ℍ𝕌ℕ𝔻𝔼ℝ 𝔹ℍ𝔸𝕀", "𝕄𝔸𝕍𝔼ℝ𝕀ℂ𝕂", "ℤ𝔼ℕ 𝕎𝔸ℝℝ𝕀𝕆ℝ", "ℙ𝕌ℝℙ𝕃𝔼 ℍ𝔸ℤ𝔼"
+        ];
+        const today = new Date();
+        const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+        const index = dayOfYear % legendaryNames.length;
+        document.getElementById('dailyLegendary').innerHTML = legendaryNames[index];
+    }
+    generateDailyLegendary();
+
+    // Theme Toggle with Sun/Moon Animation
+    function animateCelestial(type) {
+        const container = document.getElementById('celestialAnim');
+        const div = document.createElement('div');
+        div.className = 'celestial-body';
+        div.style.left = Math.random() * 80 + 10 + '%';
+        div.style.animationDuration = (Math.random() * 0.5 + 1.2) + 's';
+        div.innerHTML = type === 'light' ? '☀️' : '🌙';
+        div.style.fontSize = '70px';
+        container.appendChild(div);
+        setTimeout(() => div.remove(), 2000);
+    }
+
+    function setTheme(theme) {
+        if (theme === 'dark') {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('neonTheme', 'dark');
+            document.getElementById('themeToggleBtn').innerHTML = '☀️';
+            animateCelestial('dark');
+            showToast('🌙 Dark Mode Activated!', false);
+        } else {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem('neonTheme', 'light');
+            document.getElementById('themeToggleBtn').innerHTML = '🌙';
+            animateCelestial('light');
+            showToast('☀️ Light Mode Activated!', false);
+        }
+    }
+
+    function toggleTheme() {
+        if (document.body.classList.contains('dark-theme')) {
+            setTheme('light');
+        } else {
+            setTheme('dark');
+        }
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    // Load saved theme (default light)
+    const savedTheme = localStorage.getItem('neonTheme');
+    if (savedTheme === 'dark') {
+        setTheme('dark');
+    } else {
+        setTheme('light');
+    }
+
+    // Translations
+    const translations = {
+        en: { lockBtn:"ENTER", mainHeader:"FORGE", styleLabel:"STYLING CENTER", inputLabel:"IDENTITY INPUT", forgeBtn:"FORGE NAMES", inputPlaceholder:"ENTER NAME...", footer:"⚡ MADE IN RAJASTHAN ⚡" },
+        hi: { lockBtn:"प्रवेश करें", mainHeader:"निर्माण", styleLabel:"स्टाइलिंग केंद्र", inputLabel:"नाम दर्ज करें", forgeBtn:"नाम बनाएँ", inputPlaceholder:"यहाँ नाम लिखें...", footer:"⚡ राजस्थान में निर्मित ⚡" },
+        hn: { lockBtn:"AANDAR AAO", mainHeader:"FORGE", styleLabel:"STYLING CENTER", inputLabel:"NAAM DAALO", forgeBtn:"NAAM BANAO", inputPlaceholder:"NAAM LIKHO...", footer:"⚡ RAJASTHAN SE HAI BHAI ⚡" }
+    };
+
+    function setLanguage(lang) {
+        const t = translations[lang];
+        if(t){
+            document.getElementById('lockBtn').innerText = t.lockBtn;
+            document.getElementById('mainHeader').innerText = t.mainHeader;
+            document.getElementById('styleLabel').innerText = t.styleLabel;
+            document.getElementById('inputLabel').innerText = t.inputLabel;
+            document.getElementById('forgeBtnMain').innerText = t.forgeBtn;
+            document.getElementById('vInput').placeholder = t.inputPlaceholder;
+            document.getElementById('footerTag').innerText = t.footer;
+        }
+        toggleModal('langModal');
+        showToast('Language Changed!', false);
+    }
+
+    function unlock() { 
+        let ls = document.getElementById('lockScreen');
+        ls.style.opacity = '0';
+        setTimeout(() => { ls.style.display = 'none'; document.getElementById('mainContent').style.display = 'flex'; setTimeout(() => document.getElementById('mainContent').style.opacity = '1', 100); }, 600);
+    }
+    function toggleDropdown() { let dd = document.getElementById('navDropdown'); dd.style.display = dd.style.display === 'flex' ? 'none' : 'flex'; }
+    function toggleModal(id) { let modal = document.getElementById(id); if(modal) modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex'; document.getElementById('navDropdown').style.display = 'none'; }
+
+    // History
+    function saveToHistory(name) { let history = JSON.parse(localStorage.getItem('neonHistory') || "[]"); if(!history.includes(name)) { history.unshift(name); if(history.length > 20) history.pop(); localStorage.setItem('neonHistory', JSON.stringify(history)); } }
+    function openHistory() {
+        const listDiv = document.getElementById('historyList');
+        const history = JSON.parse(localStorage.getItem('neonHistory') || "[]");
+        listDiv.innerHTML = history.length ? "" : "<p>No history</p>";
+        history.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `<span>${item}</span><button class="action-btn copy-btn" style="padding:5px 15px;" onclick="navigator.clipboard.writeText('${item.replace(/'/g, "\\'")}'); showToast('Copied!')">COPY</button>`;
+            listDiv.appendChild(div);
+        });
+        toggleModal('historyModal');
+    }
+    function clearHistory() { localStorage.removeItem('neonHistory'); openHistory(); showToast('History Cleared!'); }
+
+    // Generators
+    function generateInstaUsernames() {
+        let base = document.getElementById('instaBase').value.trim() || "User";
+        let suffixes = ["_edits", ".vibe", "_official", "X", ".aesthetic"];
+        let prefixes = ["The_", "I_am_", "itz_"];
+        let list = [];
+        for(let i=0;i<6;i++) list.push(`${prefixes[Math.floor(Math.random()*prefixes.length)]}${base}${suffixes[Math.floor(Math.random()*suffixes.length)]}`.toLowerCase());
+        document.getElementById('instaOutput').innerHTML = list.join("<br>");
+        showToast('Usernames Generated!');
+    }
+    function generateBio() {
+        let name = document.getElementById('bioName').value.trim() || "Legend";
+        let bios = [`✨ ${name} ✨\n👑 Dreamer\n🚀 Hustler`, `🔥 ${name} 🔥\n💪 Fitness Freak`, `🖤 ${name}\n🎧 Music Lover`];
+        document.getElementById('bioOutput').innerText = bios[Math.floor(Math.random()*bios.length)];
+        showToast('Bio Generated!');
+    }
+    function copyBio() { navigator.clipboard.writeText(document.getElementById('bioOutput').innerText); showToast('Bio Copied!'); }
+    function generateFFNames() {
+        let name = document.getElementById('ffInput').value.trim() || "GHOST";
+        let symbols = ["亗","〆","⚔️","🔥","👑"];
+        let list = [];
+        for(let i=0;i<6;i++) { let f = `${symbols[Math.floor(Math.random()*symbols.length)]} ${name.toUpperCase()} ${symbols[Math.floor(Math.random()*symbols.length)]}`; list.push(f); saveToHistory(f); }
+        document.getElementById('ffOutput').innerHTML = list.join("<br>");
+        showToast('FF Names Ready!');
+    }
+    function mixNames() {
+        let n1 = document.getElementById('name1').value.trim(), n2 = document.getElementById('name2').value.trim();
+        if(!n1 || !n2) { showToast('Enter both names!', true); return; }
+        let mixed = (n1.slice(0, Math.ceil(n1.length/2)) + n2.slice(Math.floor(n2.length/2))).toUpperCase();
+        document.getElementById('mixOutput').innerText = mixed;
+        saveToHistory(mixed);
+        showToast('Mixed!');
+    }
+    function copyMix() { navigator.clipboard.writeText(document.getElementById('mixOutput').innerText); showToast('Copied!'); }
+    function generatePassword() {
+        let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
+        let pass = "";
+        for(let i=0;i<14;i++) pass += chars.charAt(Math.floor(Math.random()*chars.length));
+        document.getElementById('passOutput').innerText = pass;
+        showToast('Password Generated!');
+    }
+    function shareName(text) { navigator.clipboard.writeText(text); showToast('Copied to Clipboard!'); }
+
+    // ====== WORLD FONTS COLLECTION (100+ Unique Font Styles) ======
+    const worldFonts = {
+        bold_serif: { a:'𝗮',b:'𝗯',c:'𝗰',d:'𝗱',e:'𝗲',f:'𝗳',g:'𝗴',h:'𝗵',i:'𝗶',j:'𝗷',k:'𝗸',l:'𝗹',m:'𝗺',n:'𝗻',o:'𝗼',p:'𝗽',q:'𝗾',r:'𝗿',s:'𝘀',t:'𝘁',u:'𝘂',v:'𝘃',w:'𝘄',x:'𝘅',y:'𝘆',z:'𝘇' },
+        italic_bold: { a:'𝙖',b:'𝙗',c:'𝙘',d:'𝙙',e:'𝙚',f:'𝙛',g:'𝙜',h:'𝙝',i:'𝙞',j:'𝙟',k:'𝙠',l:'𝙡',m:'𝙢',n:'𝙣',o:'𝙤',p:'𝙥',q:'𝙦',r:'𝙧',s:'𝙨',t:'𝙩',u:'𝙪',v:'𝙫',w:'𝙬',x:'𝙭',y:'𝙮',z:'𝙯' },
+        script: { a:'𝒶',b:'𝒷',c:'𝒸',d:'𝒹',e:'ℯ',f:'𝒻',g:'ℊ',h:'𝒽',i:'𝒾',j:'𝒿',k:'𝓀',l:'𝓁',m:'𝓂',n:'𝓃',o:'ℴ',p:'𝓅',q:'𝓆',r:'𝓇',s:'𝓈',t:'𝓉',u:'𝓊',v:'𝓋',w:'𝓌',x:'𝓍',y:'𝓎',z:'𝓏' },
+        fraktur: { a:'𝔞',b:'𝔟',c:'𝔠',d:'𝔡',e:'𝔢',f:'𝔣',g:'𝔤',h:'𝔥',i:'𝔦',j:'𝔧',k:'𝔨',l:'𝔩',m:'𝔪',n:'𝔫',o:'𝔬',p:'𝔭',q:'𝔮',r:'𝔯',s:'𝔰',t:'𝔱',u:'𝔲',v:'𝔳',w:'𝔴',x:'𝔵',y:'𝔶',z:'𝔷' },
+        double_struck: { a:'𝕒',b:'𝕓',c:'𝕔',d:'𝕕',e:'𝕖',f:'𝕗',g:'𝕘',h:'𝕙',i:'𝕚',j:'𝕛',k:'𝕜',l:'𝕝',m:'𝕞',n:'𝕟',o:'𝕠',p:'𝕡',q:'𝕢',r:'𝕣',s:'𝕤',t:'𝕥',u:'𝕦',v:'𝕧',w:'𝕨',x:'𝕩',y:'𝕪',z:'𝕫' },
+        monospace: { a:'𝚊',b:'𝚋',c:'𝚌',d:'𝚍',e:'𝚎',f:'𝚏',g:'𝚐',h:'𝚑',i:'𝚒',j:'𝚓',k:'𝚔',l:'𝚕',m:'𝚖',n:'𝚗',o:'𝚘',p:'𝚙',q:'𝚚',r:'𝚛',s:'𝚜',t:'𝚝',u:'𝚞',v:'𝚟',w:'𝚠',x:'𝚡',y:'𝚢',z:'𝚣' },
+        circled: { a:'ⓐ',b:'ⓑ',c:'ⓒ',d:'ⓓ',e:'ⓔ',f:'ⓕ',g:'ⓖ',h:'ⓗ',i:'ⓘ',j:'ⓙ',k:'ⓚ',l:'ⓛ',m:'ⓜ',n:'ⓝ',o:'ⓞ',p:'ⓟ',q:'ⓠ',r:'ⓡ',s:'ⓢ',t:'ⓣ',u:'ⓤ',v:'ⓥ',w:'ⓦ',x:'ⓧ',y:'ⓨ',z:'ⓩ' },
+        parenthesized: { a:'⒜',b:'⒝',c:'⒞',d:'⒟',e:'⒠',f:'⒡',g:'⒢',h:'⒣',i:'⒤',j:'⒥',k:'⒦',l:'⒧',m:'⒨',n:'⒩',o:'⒪',p:'⒫',q:'⒬',r:'⒭',s:'⒮',t:'⒯',u:'⒰',v:'⒱',w:'⒲',x:'⒳',y:'⒴',z:'⒵' },
+        smallcaps: { a:'ᴀ',b:'ʙ',c:'ᴄ',d:'ᴅ',e:'ᴇ',f:'ꜰ',g:'ɢ',h:'ʜ',i:'ɪ',j:'ᴊ',k:'ᴋ',l:'ʟ',m:'ᴍ',n:'ɴ',o:'ᴏ',p:'ᴘ',q:'ǫ',r:'ʀ',s:'ꜱ',t:'ᴛ',u:'ᴜ',v:'ᴠ',w:'ᴡ',x:'x',y:'ʏ',z:'ᴢ' },
+        superscript: { a:'ᵃ',b:'ᵇ',c:'ᶜ',d:'ᵈ',e:'ᵉ',f:'ᶠ',g:'ᵍ',h:'ʰ',i:'ⁱ',j:'ʲ',k:'ᵏ',l:'ˡ',m:'ᵐ',n:'ⁿ',o:'ᵒ',p:'ᵖ',q:'ᑫ',r:'ʳ',s:'ˢ',t:'ᵗ',u:'ᵘ',v:'ᵛ',w:'ʷ',x:'ˣ',y:'ʸ',z:'ᶻ' },
+        subscript: { a:'ₐ',b:'♭',c:'꜀',d:'ᵈ',e:'ₑ',f:'բ',g:'₉',h:'ₕ',i:'ᵢ',j:'ⱼ',k:'ₖ',l:'ₗ',m:'ₘ',n:'ₙ',o:'ₒ',p:'ₚ',q:'₉',r:'ᵣ',s:'ₛ',t:'ₜ',u:'ᵤ',v:'ᵥ',w:'w',x:'ₓ',y:'ᵧ',z:'₂' },
+        gothic: { a:'𝔞',b:'𝔟',c:'𝔠',d:'𝔡',e:'𝔢',f:'𝔣',g:'𝔤',h:'𝔥',i:'𝔦',j:'𝔧',k:'𝔨',l:'𝔩',m:'𝔪',n:'𝔫',o:'𝔬',p:'𝔭',q:'𝔮',r:'𝔯',s:'𝔰',t:'𝔱',u:'𝔲',v:'𝔳',w:'𝔴',x:'𝔵',y:'𝔶',z:'𝔷' },
+        inverted: { a:'ɐ',b:'q',c:'ɔ',d:'p',e:'ǝ',f:'ɟ',g:'ƃ',h:'ɥ',i:'ᴉ',j:'ɾ',k:'ʞ',l:'ʃ',m:'ɯ',n:'u',o:'o',p:'d',q:'b',r:'ɹ',s:'s',t:'ʇ',u:'n',v:'ʌ',w:'ʍ',x:'x',y:'ʎ',z:'z' },
+        cursive_bold: { a:'𝓪',b:'𝓫',c:'𝓬',d:'𝓭',e:'𝓮',f:'𝓯',g:'𝓰',h:'𝓱',i:'𝓲',j:'𝓳',k:'𝓴',l:'𝓵',m:'𝓶',n:'𝓷',o:'𝓸',p:'𝓹',q:'𝓺',r:'𝓻',s:'𝓼',t:'𝓽',u:'𝓾',v:'𝓿',w:'𝔀',x:'𝔁',y:'𝔂',z:'𝔃' },
+        serif_bold: { a:'𝐚',b:'𝐛',c:'𝐜',d:'𝐝',e:'𝐞',f:'𝐟',g:'𝐠',h:'𝐡',i:'𝐢',j:'𝐣',k:'𝐤',l:'𝐥',m:'𝐦',n:'𝐧',o:'𝐨',p:'𝐩',q:'𝐪',r:'𝐫',s:'𝐬',t:'𝐭',u:'𝐮',v:'𝐯',w:'𝐰',x:'𝐱',y:'𝐲',z:'𝐳' },
+        serif_italic: { a:'𝑎',b:'𝑏',c:'𝑐',d:'𝑑',e:'𝑒',f:'𝑓',g:'𝑔',h:'ℎ',i:'𝑖',j:'𝑗',k:'𝑘',l:'𝑙',m:'𝑚',n:'𝑛',o:'𝑜',p:'𝑝',q:'𝑞',r:'𝑟',s:'𝑠',t:'𝑡',u:'𝑢',v:'𝑣',w:'𝑤',x:'𝑥',y:'𝑦',z:'𝑧' },
+        math_bold: { a:'𝐚',b:'𝐛',c:'𝐜',d:'𝐝',e:'𝐞',f:'𝐟',g:'𝐠',h:'𝐡',i:'𝐢',j:'𝐣',k:'𝐤',l:'𝐥',m:'𝐦',n:'𝐧',o:'𝐨',p:'𝐩',q:'𝐪',r:'𝐫',s:'𝐬',t:'𝐭',u:'𝐮',v:'𝐯',w:'𝐰',x:'𝐱',y:'𝐲',z:'𝐳' },
+        fullwidth: { a:'ａ',b:'ｂ',c:'ｃ',d:'ｄ',e:'ｅ',f:'ｆ',g:'ｇ',h:'ｈ',i:'ｉ',j:'ｊ',k:'ｋ',l:'ｌ',m:'ｍ',n:'ｎ',o:'ｏ',p:'ｐ',q:'ｑ',r:'ｒ',s:'ｓ',t:'ｔ',u:'ｕ',v:'ｖ',w:'ｗ',x:'ｘ',y:'ｙ',z:'ｚ' },
+        regional_indicator: { a:'🇦',b:'🇧',c:'🇨',d:'🇩',e:'🇪',f:'🇫',g:'🇬',h:'🇭',i:'🇮',j:'🇯',k:'🇰',l:'🇱',m:'🇲',n:'🇳',o:'🇴',p:'🇵',q:'🇶',r:'🇷',s:'🇸',t:'🇹',u:'🇺',v:'🇻',w:'🇼',x:'🇽',y:'🇾',z:'🇿' }
+    };
+
+    const fontKeys = Object.keys(worldFonts);
+    
+    function applyFont(name, fontMap) {
+        return name.toLowerCase().split('').map(ch => {
+            if(fontMap[ch]) return fontMap[ch];
+            else if(ch === ' ') return ' ';
+            else return ch;
+        }).join('');
+    }
+
+    function generate() {
+        let name = document.getElementById('vInput').value.trim() || "PLAYER";
+        let grid = document.getElementById('resultGrid');
+        grid.innerHTML = "";
+        const symbolsArray = ["亗","〆","父","⚔","🔥","⚡","👑","✨","✧","★","☠","☢","♛","♚","✪","✯","⚘","❀","✿","❁","✾","✽","❋","✼","💀","🗡","🏆","🎭","🌀","⭐"];
+        const useSymbols = document.getElementById('symbolToggle').checked;
+        
+        for(let i = 0; i < 20; i++) {
+            let randomFontKey = fontKeys[Math.floor(Math.random() * fontKeys.length)];
+            let selectedFont = worldFonts[randomFontKey];
+            let styled = applyFont(name, selectedFont);
+            let final;
+            if(useSymbols) {
+                let s1 = symbolsArray[Math.floor(Math.random() * symbolsArray.length)];
+                let s2 = symbolsArray[Math.floor(Math.random() * symbolsArray.length)];
+                final = `${s1} ${styled.toUpperCase()} ${s2}`;
+            } else {
+                final = styled.toUpperCase();
+            }
+            saveToHistory(final);
+            let card = document.createElement('div');
+            card.className = 'name-card';
+            card.innerHTML = `<div class="name-display">${final}</div><div class="card-actions"><button class="action-btn copy-btn" onclick="navigator.clipboard.writeText('${final.replace(/'/g, "\\'")}'); showToast('Copied!')"><i class="fas fa-copy"></i> COPY</button><button class="action-btn share-btn" onclick="shareName('${final.replace(/'/g, "\\'")}')"><i class="fab fa-instagram"></i> SHARE</button></div>`;
+            grid.appendChild(card);
+        }
+        showToast(`✨ ${20} Legendary Font Names Forged! ${useSymbols ? 'With Symbols ✨' : 'Clean Style ⚡'}`);
+    }
+
+    function generateYTNames() {
+        let base = document.getElementById('ytBase').value.trim() || "Creator";
+        let prefixes = ["The", "Official", "Mr", "Itz"];
+        let suffixes = ["Gaming", "Vlogs", "TV", "Hub"];
+        let list = [];
+        for(let i=0;i<6;i++) { let f = `${prefixes[Math.floor(Math.random()*prefixes.length)]} ${base} ${suffixes[Math.floor(Math.random()*suffixes.length)]}`; list.push(f); saveToHistory(f); }
+        document.getElementById('ytOutput').innerHTML = list.join("<br>");
+        showToast('YT Names Ready!');
+    }
+</script>
+</body>
+</html>

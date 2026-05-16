@@ -492,14 +492,46 @@
             color: var(--neon-green);
         }
 
+        /* NEW: Like/Dislike & Rating Styles */
+        .rating-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--glass-border);
+        }
+        .like-btn, .dislike-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 40px;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .like-btn { color: #00c853; }
+        .like-btn:hover { background: rgba(0, 200, 83, 0.15); transform: scale(1.05); }
+        .dislike-btn { color: #ff3860; }
+        .dislike-btn:hover { background: rgba(255, 56, 96, 0.15); transform: scale(1.05); }
+        .like-btn.active-like { background: #00c85320; box-shadow: 0 0 8px #00c853; }
+        .dislike-btn.active-dislike { background: #ff386020; box-shadow: 0 0 8px #ff3860; }
+        .rating-count { font-size: 0.9rem; font-family: monospace; }
+
         .card-actions { display: flex; gap: 10px; margin-top: 15px; }
         .action-btn { flex: 1; padding: 10px; border-radius: 50px; font-weight: bold; cursor: pointer; border: none; color: white !important; font-size: 0.8rem; text-transform: uppercase; }
         .copy-btn { background: linear-gradient(90deg, #00a8ff, #0088cc); }
         .share-btn { background: linear-gradient(90deg, #e1306c, #c13584); }
+        .save-btn { background: linear-gradient(90deg, #ffd600, #ffaa00); color: #1a1a2e !important; text-shadow: none; }
 
         .results-grid {
             width: 95%; max-width: 1200px; display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 20px; padding-bottom: 40px;
         }
         .name-card {
@@ -514,7 +546,7 @@
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .name-display { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: var(--neon-blue); word-break: break-word; }
+        .name-display { font-size: 1.3rem; font-weight: bold; margin-bottom: 10px; color: var(--neon-blue); word-break: break-word; }
 
         .footer { width: 100%; padding: 30px; display: flex; justify-content: center; background: var(--navbar-bg); border-top: 1px solid var(--glass-border); }
         .location-tag { font-size: 0.7rem; letter-spacing: 3px; color: var(--neon-green); font-weight: bold; }
@@ -683,7 +715,6 @@
         if(input && input.value) {
             checkNameLength();
         }
-        // Symbol toggle event listener
         const symbolToggle = document.getElementById('symbolToggle');
         const symbolStatus = document.getElementById('symbolStatus');
         symbolToggle.addEventListener('change', function() {
@@ -699,7 +730,7 @@
         });
     });
 
-    // Daily Legendary Name Generator (changes every day based on date)
+    // Daily Legendary Name Generator
     function generateDailyLegendary() {
         const legendaryNames = [
             "𝔽ℝ𝔼𝔸𝕂 𝕂𝕀ℕ𝔾", "ℕ𝕀𝔾ℍ𝕋 𝕎𝕆𝕃𝔽", "𝔹𝕃𝔸ℤ𝔼 ℝ𝕀𝔻𝔼ℝ", "ℂ𝕐𝔹𝔼ℝ ℍ𝕌ℕ𝕋𝔼ℝ", "𝕍𝕆𝕀𝔻 𝔸ℕ𝔾𝔼𝕃", 
@@ -714,7 +745,7 @@
     }
     generateDailyLegendary();
 
-    // Theme Toggle with Sun/Moon Animation
+    // Theme Toggle
     function animateCelestial(type) {
         const container = document.getElementById('celestialAnim');
         const div = document.createElement('div');
@@ -753,13 +784,9 @@
 
     document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
 
-    // Load saved theme (default light)
     const savedTheme = localStorage.getItem('neonTheme');
-    if (savedTheme === 'dark') {
-        setTheme('dark');
-    } else {
-        setTheme('light');
-    }
+    if (savedTheme === 'dark') setTheme('dark');
+    else setTheme('light');
 
     // Translations
     const translations = {
@@ -791,21 +818,43 @@
     function toggleDropdown() { let dd = document.getElementById('navDropdown'); dd.style.display = dd.style.display === 'flex' ? 'none' : 'flex'; }
     function toggleModal(id) { let modal = document.getElementById(id); if(modal) modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex'; document.getElementById('navDropdown').style.display = 'none'; }
 
-    // History
+    // History & Save functions
     function saveToHistory(name) { let history = JSON.parse(localStorage.getItem('neonHistory') || "[]"); if(!history.includes(name)) { history.unshift(name); if(history.length > 20) history.pop(); localStorage.setItem('neonHistory', JSON.stringify(history)); } }
+    
+    // NEW: Save specific name to saved collection (permanent storage)
+    function saveNameToCollection(name) {
+        let saved = JSON.parse(localStorage.getItem('neonSavedNames') || "[]");
+        if(!saved.includes(name)) {
+            saved.unshift(name);
+            if(saved.length > 50) saved.pop();
+            localStorage.setItem('neonSavedNames', JSON.stringify(saved));
+            showToast(`💾 "${name.substring(0, 20)}" saved to your collection!`, false);
+        } else {
+            showToast(`⚠️ Name already saved!`, true);
+        }
+    }
+    
     function openHistory() {
         const listDiv = document.getElementById('historyList');
         const history = JSON.parse(localStorage.getItem('neonHistory') || "[]");
-        listDiv.innerHTML = history.length ? "" : "<p>No history</p>";
-        history.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'history-item';
-            div.innerHTML = `<span>${item}</span><button class="action-btn copy-btn" style="padding:5px 15px;" onclick="navigator.clipboard.writeText('${item.replace(/'/g, "\\'")}'); showToast('Copied!')">COPY</button>`;
-            listDiv.appendChild(div);
-        });
+        const saved = JSON.parse(localStorage.getItem('neonSavedNames') || "[]");
+        let html = `<h3>⭐ SAVED NAMES (${saved.length})</h3>`;
+        if(saved.length) {
+            saved.forEach(item => {
+                html += `<div class="history-item"><span>${item}</span><button class="action-btn copy-btn" style="padding:5px 15px;" onclick="navigator.clipboard.writeText('${item.replace(/'/g, "\\'")}'); showToast('Copied!')">COPY</button></div>`;
+            });
+        } else { html += `<p>No saved names yet. Click SAVE on any forged name!</p>`; }
+        html += `<h3>📜 RECENT HISTORY (${history.length})</h3>`;
+        if(history.length) {
+            history.forEach(item => {
+                html += `<div class="history-item"><span>${item}</span><button class="action-btn copy-btn" style="padding:5px 15px;" onclick="navigator.clipboard.writeText('${item.replace(/'/g, "\\'")}'); showToast('Copied!')">COPY</button></div>`;
+            });
+        } else { html += `<p>No recent history.</p>`; }
+        listDiv.innerHTML = html;
         toggleModal('historyModal');
     }
-    function clearHistory() { localStorage.removeItem('neonHistory'); openHistory(); showToast('History Cleared!'); }
+    function clearHistory() { localStorage.removeItem('neonHistory'); showToast('History Cleared!'); openHistory(); }
+    function clearSavedCollection() { localStorage.removeItem('neonSavedNames'); showToast('Saved Collection Cleared!'); openHistory(); }
 
     // Generators
     function generateInstaUsernames() {
@@ -850,7 +899,68 @@
     }
     function shareName(text) { navigator.clipboard.writeText(text); showToast('Copied to Clipboard!'); }
 
-    // ====== WORLD FONTS COLLECTION (100+ Unique Font Styles) ======
+    // Like/Dislike Functions
+    function updateRating(cardId, type) {
+        let likes = parseInt(localStorage.getItem(`rating_likes_${cardId}`) || "0");
+        let dislikes = parseInt(localStorage.getItem(`rating_dislikes_${cardId}`) || "0");
+        let userAction = localStorage.getItem(`rating_action_${cardId}`) || "";
+        
+        if (type === 'like') {
+            if (userAction === 'like') {
+                likes--;
+                localStorage.setItem(`rating_action_${cardId}`, "");
+                showToast("❤️ Removed Like", false);
+            } else {
+                if (userAction === 'dislike') {
+                    dislikes--;
+                    localStorage.setItem(`rating_action_${cardId}`, "");
+                }
+                likes++;
+                localStorage.setItem(`rating_action_${cardId}`, "like");
+                showToast("👍 Liked this name!", false);
+            }
+        } else if (type === 'dislike') {
+            if (userAction === 'dislike') {
+                dislikes--;
+                localStorage.setItem(`rating_action_${cardId}`, "");
+                showToast("💔 Removed Dislike", false);
+            } else {
+                if (userAction === 'like') {
+                    likes--;
+                    localStorage.setItem(`rating_action_${cardId}`, "");
+                }
+                dislikes++;
+                localStorage.setItem(`rating_action_${cardId}`, "dislike");
+                showToast("👎 Disliked this name", false);
+            }
+        }
+        
+        localStorage.setItem(`rating_likes_${cardId}`, likes);
+        localStorage.setItem(`rating_dislikes_${cardId}`, dislikes);
+        
+        const likeSpan = document.getElementById(`like_count_${cardId}`);
+        const dislikeSpan = document.getElementById(`dislike_count_${cardId}`);
+        const likeBtn = document.getElementById(`like_btn_${cardId}`);
+        const dislikeBtn = document.getElementById(`dislike_btn_${cardId}`);
+        
+        if (likeSpan) likeSpan.innerText = likes;
+        if (dislikeSpan) dislikeSpan.innerText = dislikes;
+        
+        if (likeBtn && dislikeBtn) {
+            if (localStorage.getItem(`rating_action_${cardId}`) === "like") {
+                likeBtn.classList.add('active-like');
+                dislikeBtn.classList.remove('active-dislike');
+            } else if (localStorage.getItem(`rating_action_${cardId}`) === "dislike") {
+                dislikeBtn.classList.add('active-dislike');
+                likeBtn.classList.remove('active-like');
+            } else {
+                likeBtn.classList.remove('active-like');
+                dislikeBtn.classList.remove('active-dislike');
+            }
+        }
+    }
+
+    // WORLD FONTS COLLECTION
     const worldFonts = {
         bold_serif: { a:'𝗮',b:'𝗯',c:'𝗰',d:'𝗱',e:'𝗲',f:'𝗳',g:'𝗴',h:'𝗵',i:'𝗶',j:'𝗷',k:'𝗸',l:'𝗹',m:'𝗺',n:'𝗻',o:'𝗼',p:'𝗽',q:'𝗾',r:'𝗿',s:'𝘀',t:'𝘁',u:'𝘂',v:'𝘃',w:'𝘄',x:'𝘅',y:'𝘆',z:'𝘇' },
         italic_bold: { a:'𝙖',b:'𝙗',c:'𝙘',d:'𝙙',e:'𝙚',f:'𝙛',g:'𝙜',h:'𝙝',i:'𝙞',j:'𝙟',k:'𝙠',l:'𝙡',m:'𝙢',n:'𝙣',o:'𝙤',p:'𝙥',q:'𝙦',r:'𝙧',s:'𝙨',t:'𝙩',u:'𝙪',v:'𝙫',w:'𝙬',x:'𝙭',y:'𝙮',z:'𝙯' },
@@ -903,12 +1013,32 @@
                 final = styled.toUpperCase();
             }
             saveToHistory(final);
+            let cardId = `card_${Date.now()}_${i}_${Math.random()}`;
+            let likes = parseInt(localStorage.getItem(`rating_likes_${cardId}`) || "0");
+            let dislikes = parseInt(localStorage.getItem(`rating_dislikes_${cardId}`) || "0");
+            let userAction = localStorage.getItem(`rating_action_${cardId}`) || "";
+            
             let card = document.createElement('div');
             card.className = 'name-card';
-            card.innerHTML = `<div class="name-display">${final}</div><div class="card-actions"><button class="action-btn copy-btn" onclick="navigator.clipboard.writeText('${final.replace(/'/g, "\\'")}'); showToast('Copied!')"><i class="fas fa-copy"></i> COPY</button><button class="action-btn share-btn" onclick="shareName('${final.replace(/'/g, "\\'")}')"><i class="fab fa-instagram"></i> SHARE</button></div>`;
+            card.innerHTML = `
+                <div class="name-display">${final}</div>
+                <div class="card-actions">
+                    <button class="action-btn copy-btn" onclick="navigator.clipboard.writeText('${final.replace(/'/g, "\\'")}'); showToast('Copied!')"><i class="fas fa-copy"></i> COPY</button>
+                    <button class="action-btn share-btn" onclick="shareName('${final.replace(/'/g, "\\'")}')"><i class="fab fa-instagram"></i> SHARE</button>
+                    <button class="action-btn save-btn" onclick="saveNameToCollection('${final.replace(/'/g, "\\'")}')"><i class="fas fa-save"></i> SAVE</button>
+                </div>
+                <div class="rating-container">
+                    <button id="like_btn_${cardId}" class="like-btn ${userAction === 'like' ? 'active-like' : ''}" onclick="updateRating('${cardId}', 'like')">
+                        <i class="fas fa-thumbs-up"></i> <span id="like_count_${cardId}" class="rating-count">${likes}</span>
+                    </button>
+                    <button id="dislike_btn_${cardId}" class="dislike-btn ${userAction === 'dislike' ? 'active-dislike' : ''}" onclick="updateRating('${cardId}', 'dislike')">
+                        <i class="fas fa-thumbs-down"></i> <span id="dislike_count_${cardId}" class="rating-count">${dislikes}</span>
+                    </button>
+                </div>
+            `;
             grid.appendChild(card);
         }
-        showToast(`✨ ${20} Legendary Font Names Forged! ${useSymbols ? 'With Symbols ✨' : 'Clean Style ⚡'}`);
+        showToast(`✨ ${20} Legendary Font Names Forged! ${useSymbols ? 'With Symbols ✨' : 'Clean Style ⚡'} | Use SAVE button to keep your favorites!`);
     }
 
     function generateYTNames() {
